@@ -13,6 +13,7 @@
     let promptElement = null;
     let lastSavedPosition = -1;
     let navigationVersion = 0;
+    let savingDisabled = false;
 
     const SAVE_INTERVAL_MS = 5000;
     const MIN_RESUME_SECONDS = 5;
@@ -90,7 +91,7 @@
         const maxAttempts = 30;
 
         async function updateChannel() {
-            if (videoId !== currentVideoId) {
+            if (videoId !== currentVideoId || savingDisabled) {
                 stopChannelDetection();
                 return;
             }
@@ -104,7 +105,10 @@
                         videoId
                     });
 
-                    if (videoId !== currentVideoId) {
+                    if (
+                        videoId !== currentVideoId ||
+                        savingDisabled
+                    ) {
                         return;
                     }
 
@@ -169,7 +173,7 @@
     }
 
     async function savePosition() {
-        if (!currentVideo || !currentVideoId) {
+        if (!currentVideo || !currentVideoId || savingDisabled) {
             return;
         }
 
@@ -345,6 +349,7 @@
         currentVideoId = videoId;
         currentVideo = null;
         lastSavedPosition = -1;
+        savingDisabled = false;
 
         let video = document.querySelector("video");
 
@@ -431,6 +436,16 @@
             handleVideo(videoId);
         }
     }
+
+    browser.runtime.onMessage.addListener((message) => {
+        if (message.type === "CLEAR_ALL_VIDEOS") {
+            savingDisabled = true;
+
+            clearInterval(saveInterval);
+            stopChannelDetection();
+            removePrompt();
+        }
+    });
 
     const observer = new MutationObserver(detectNavigation);
 

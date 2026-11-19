@@ -8,13 +8,42 @@
 </head>
 <body>
     <header>
-        <h1>You Resume</h1>
-        <p>Your locally saved playback history</p>
+        <div class="header-content">
+            <div>
+                <h1>You Resume</h1>
+                <p>Your locally saved playback history</p>
+            </div>
+
+            <button id="clear-all" class="clear-all" type="button">
+                Clear All History
+            </button>
+        </div>
     </header>
 
     <main id="video-list">
         <p class="empty">Loading history...</p>
     </main>
+
+    <div id="confirm-dialog" class="dialog-overlay" hidden>
+        <div class="dialog">
+            <h2>Clear all history?</h2>
+
+            <p>
+                Are you sure you want to delete all your saved video history?
+                This action cannot be undone.
+            </p>
+
+            <div class="dialog-actions">
+                <button id="cancel-clear" class="cancel" type="button">
+                    Cancel
+                </button>
+
+                <button id="confirm-clear" class="confirm" type="button">
+                    Delete All
+                </button>
+            </div>
+        </div>
+    </div>
 
     <script src="popup.js"></script>
 </body>

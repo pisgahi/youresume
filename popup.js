@@ -14,6 +14,7 @@ function formatTime(seconds) {
 
 async function loadVideos() {
     const list = document.getElementById("video-list");
+    const clearAllButton = document.getElementById("clear-all");
 
     let videos;
 
@@ -29,10 +30,14 @@ async function loadVideos() {
         message.textContent = "Unable to load playback history.";
 
         list.appendChild(message);
+        clearAllButton.disabled = true;
+
         return;
     }
 
     list.replaceChildren();
+
+    clearAllButton.disabled = !videos || videos.length === 0;
 
     if (!videos || videos.length === 0) {
         const message = document.createElement("p");
@@ -86,7 +91,10 @@ async function loadVideos() {
 
                 await loadVideos();
             } catch (error) {
-                console.error("You Resume: Failed to delete video.", error);
+                console.error(
+                    "You Resume: Failed to delete video.",
+                    error
+                );
             }
         });
 
@@ -97,4 +105,62 @@ async function loadVideos() {
     }
 }
 
-document.addEventListener("DOMContentLoaded", loadVideos);
+function showClearConfirmation() {
+    document.getElementById("confirm-dialog").hidden = false;
+}
+
+function hideClearConfirmation() {
+    document.getElementById("confirm-dialog").hidden = true;
+}
+
+async function clearAllVideos() {
+    const clearAllButton = document.getElementById("clear-all");
+    const confirmButton = document.getElementById("confirm-clear");
+
+    clearAllButton.disabled = true;
+    confirmButton.disabled = true;
+
+    try {
+        const result = await browser.runtime.sendMessage({
+            type: "DELETE_ALL_VIDEOS"
+        });
+
+        if (!result?.success) {
+            throw new Error("History could not be cleared.");
+        }
+
+        hideClearConfirmation();
+        await loadVideos();
+    } catch (error) {
+        console.error(
+            "You Resume: Failed to clear video history.",
+            error
+        );
+
+        window.alert(
+            "Unable to clear your saved video history. Please try again."
+        );
+    } finally {
+        confirmButton.disabled = false;
+        clearAllButton.disabled = false;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("clear-all").addEventListener(
+        "click",
+        showClearConfirmation
+    );
+
+    document.getElementById("cancel-clear").addEventListener(
+        "click",
+        hideClearConfirmation
+    );
+
+    document.getElementById("confirm-clear").addEventListener(
+        "click",
+        clearAllVideos
+    );
+
+    loadVideos();
+});
