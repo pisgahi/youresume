@@ -14,6 +14,7 @@
     let lastSavedPosition = -1;
     let navigationVersion = 0;
     let savingDisabled = false;
+    let dismissedPromptVideoId = null;
 
     const SAVE_INTERVAL_MS = 5000;
     const MIN_RESUME_SECONDS = 5;
@@ -236,6 +237,10 @@
     }
 
     function createPrompt(savedPosition) {
+        if (dismissedPromptVideoId === currentVideoId) {
+            return;
+        }
+
         removePrompt();
 
         const container = document.createElement("div");
@@ -253,6 +258,29 @@
             font: 14px Arial, sans-serif;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
         `;
+
+        const closeButton = document.createElement("button");
+        closeButton.textContent = "×";
+        closeButton.setAttribute("aria-label", "Dismiss resume prompt");
+        closeButton.title = "Dismiss";
+
+        closeButton.style.cssText = `
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            padding: 0;
+            border: none;
+            background: transparent;
+            color: #aaa;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+        `;
+
+        closeButton.addEventListener("click", () => {
+            dismissedPromptVideoId = currentVideoId;
+            removePrompt();
+        });
 
         const heading = document.createElement("div");
         heading.textContent = "Resume video?";
@@ -327,7 +355,7 @@
         });
 
         buttons.append(resumeButton, startButton);
-        container.append(heading, description, buttons);
+        container.append(closeButton, heading, description, buttons);
 
         document.body.appendChild(container);
         promptElement = container;
@@ -350,6 +378,7 @@
         currentVideo = null;
         lastSavedPosition = -1;
         savingDisabled = false;
+        dismissedPromptVideoId = null;
 
         let video = document.querySelector("video");
 
